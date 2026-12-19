@@ -10,3 +10,10 @@ reload plays the next one in the list.
 - To remove a video, delete its file. The list updates on the next deploy.
 
 Tip: MP4 (H.264) under roughly 10 MB loads fastest on phones.
+
+## Black borders
+
+If a video has black bars baked into its sides (or top/bottom), add its title to
+`crop.json` with the size of each bar in the video's own pixels, e.g.
+`"SEMATARY - WILLOWS": { "left": 242, "right": 242 }`. The background then
+zooms in so the bars stay off screen. `top` and `bottom` work the same way.

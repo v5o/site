@@ -67,6 +67,24 @@
                     document.dispatchEvent(new CustomEvent("videochange", { detail: window.currentVideo }));
                 };
                 el.addEventListener("ended", function () { if (!el.loop) window.playNextVideo(); });
+                // Videos listed in videos/crop.json have black borders baked in.
+                // Size the video so only the picture inside them covers the screen.
+                function fit() {
+                    var c = window.currentVideo && window.currentVideo.crop;
+                    var W = el.videoWidth, H = el.videoHeight;
+                    if (!c || !W || !H) { el.style.cssText = ""; return; }
+                    var l = c.left || 0, r = c.right || 0, t = c.top || 0, b = c.bottom || 0;
+                    var cw = W - l - r, ch = H - t - b;
+                    var bw = el.parentNode.clientWidth, bh = el.parentNode.clientHeight;
+                    if (cw <= 0 || ch <= 0 || !bw || !bh) { el.style.cssText = ""; return; }
+                    var s = Math.max(bw / cw, bh / ch);
+                    el.style.cssText = "object-fit:fill;right:auto;bottom:auto;" +
+                        "width:" + W * s + "px;height:" + H * s + "px;" +
+                        "left:" + ((bw - cw * s) / 2 - l * s) + "px;top:" + ((bh - ch * s) / 2 - t * s) + "px;";
+                }
+                el.addEventListener("loadedmetadata", fit);
+                el.addEventListener("emptied", function () { el.style.cssText = ""; });
+                window.addEventListener("resize", fit);
             })();
         </script>
         <div id="shade"></div>
