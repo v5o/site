@@ -10,6 +10,12 @@ import { extname, basename } from "node:path";
 const VIDEO_EXT = { ".mp4": "video/mp4", ".webm": "video/webm", ".mov": "video/mp4", ".m4v": "video/mp4" };
 const POSTER_EXT = [".jpg", ".jpeg", ".png", ".webp"];
 
+// Optional: videos/crop.json lists black borders baked into a video, in the
+// video's own pixels, keyed by title, e.g.
+//   { "SEMATARY - WILLOWS": { "left": 242, "right": 242 } }
+// The player zooms the video so those borders stay off screen.
+const crops = existsSync("videos/crop.json") ? JSON.parse(readFileSync("videos/crop.json", "utf8")) : {};
+
 const files = existsSync("videos") ? readdirSync("videos") : [];
 const videos = files
   .filter((f) => !f.startsWith(".") && VIDEO_EXT[extname(f).toLowerCase()])
@@ -22,6 +28,7 @@ const videos = files
       src: "videos/" + encodeURIComponent(f),
       type: VIDEO_EXT[extname(f).toLowerCase()],
       ...(poster ? { poster: "videos/" + encodeURIComponent(poster) } : {}),
+      ...(crops[title] ? { crop: crops[title] } : {}),
     };
   });
 
@@ -33,4 +40,5 @@ html = html.replaceAll("__BUILD_ID__", buildId).replace("/*__VIDEOS__*/[]", json
 writeFileSync("index.html", html);
 
 console.log(`Playlist: ${videos.length} video(s)`);
-for (const v of videos) console.log("  -", v.title);
+for (const v of videos) console.log("  -", v.title, v.crop ? "(cropped)" : "");
+for (const t of Object.keys(crops)) if (!videos.some((v) => v.title === t)) console.warn(`crop.json: no video titled "${t}"`);
