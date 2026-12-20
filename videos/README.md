@@ -13,7 +13,12 @@ Tip: MP4 (H.264) under roughly 10 MB loads fastest on phones.
 
 ## Black borders
 
-If a video has black bars baked into its sides (or top/bottom), add its title to
-`crop.json` with the size of each bar in the video's own pixels, e.g.
-`"SEMATARY - WILLOWS": { "left": 242, "right": 242 }`. The background then
-zooms in so the bars stay off screen. `top` and `bottom` work the same way.
+Black bars baked into a video, on the sides or on the top and bottom, are found
+automatically on every deploy, so a new video needs nothing extra. The
+background zooms in just enough that the bars stay off screen. The deploy log
+lists which videos were cropped and by how much.
+
+To override the automatic result, add the title to `crop.json`, either with
+the size of each bar in the video's own pixels, e.g.
+`"SEMATARY - WILLOWS": { "left": 242, "right": 242 }` (`top` and `bottom` work
+the same way), or with `false` to never crop that video.
