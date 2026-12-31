@@ -1,0 +1,65 @@
+# Keeps /videos up to date, on GitHub's own computers. It needs no other
+# service: whoever hosts the site deploys what this commits like any other push.
+#
+# Runs when a link is added to videos/youtube.txt or a video is uploaded, by
+# hand from the Actions tab (paste a link there), and once a day to retry links
+# that YouTube refused before. All the work is in scripts/videos.mjs, which also
+# runs on any computer.
+name: videos
+
+on:
+  push:
+    branches: [main]
+    paths: ["videos/**", "!videos/README.md", "scripts/scan.mjs", "scripts/videos.mjs", ".github/workflows/videos.yml"]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      link:
+        description: YouTube link
+        required: false
+      name:
+        description: Name, if you don't want the automatic one (Artist - Song)
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: videos
+
+jobs:
+  videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: npm install --no-audit --no-fund --no-package-lock
+      - name: Download, name and check videos
+        env:
+          LINK: ${{ inputs.link }}
+          NAME: ${{ inputs.name }}
+          # Optional, see videos/README.md
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+          # The daily retry stays quiet when YouTube still refuses
+          PATIENT: ${{ github.event_name == 'schedule' && '1' || '' }}
+        run: node scripts/videos.mjs "$LINK" "$NAME"
+      - name: Save
+        if: always()
+        run: |
+          git add -A videos
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update videos"
+          for i in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main || { git rebase --abort; break; }
+          done
+          echo "::error::main changed meanwhile; the next run does this again"
+          exit 1

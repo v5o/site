@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 
 const OUT = "dist";
 const PUBLISH = ["index.html", "assets", "others", "videos"];
-const PRIVATE = ["videos/README.md", "videos/crop.json", "node_modules"];
+const PRIVATE = ["videos/README.md", "videos/crop.json", "videos/videos.json", "videos/youtube.txt", "node_modules"];
 const MAX_BYTES = 25 * 1024 * 1024; // Cloudflare's limit per file
 
 function commit() {
@@ -32,6 +32,11 @@ for (const p of PRIVATE) rmSync(join(OUT, p), { recursive: true, force: true });
 
 // Same caching rule as [[headers]] in netlify.toml.
 writeFileSync(join(OUT, "_headers"), "/videos/*\n  Cache-Control: public, max-age=86400\n");
+
+// For scripts/cloudflare-worker.mjs, which is bundled right after this.
+mkdirSync(".wrangler", { recursive: true });
+writeFileSync(".wrangler/video-sizes.json", JSON.stringify(Object.fromEntries(
+  readdirSync(join(OUT, "videos")).map((f) => [f, statSync(join(OUT, "videos", f)).size]))));
 
 const tooBig = readdirSync(OUT, { recursive: true }).filter((f) => statSync(join(OUT, f)).size > MAX_BYTES);
 if (tooBig.length) {

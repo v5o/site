@@ -29,9 +29,8 @@
             // one starts (never the same one twice in a row).
             (function () {
                 var list = /*__VIDEOS__*/[];
-                if (!list.length) list = [{ title: "diegointhedark - 500pts", src: "videos/diegointhedark%20-%20500pts.mp4", type: "video/mp4", poster: "videos/diegointhedark%20-%20500pts.jpg" }];
                 var el = document.getElementById("background");
-                var current = -1;
+                var current = -1, done = false, failed = 0, shown = "";
                 function pickRandom(exclude) {
                     if (list.length < 2) return 0;
                     var i;
@@ -40,51 +39,110 @@
                 }
                 function load(i) {
                     current = i;
+                    done = false;
                     var v = list[i];
                     if (v.poster) {
                         el.poster = v.poster;
                         el.parentNode.style.backgroundImage = "url(\"" + v.poster + "\")";
                     } else {
                         el.removeAttribute("poster");
+                        el.parentNode.style.backgroundImage = "";
                     }
                     while (el.firstChild) el.removeChild(el.firstChild);
                     var s = document.createElement("source");
-                    s.src = v.src; s.type = v.type || "video/mp4";
+                    s.src = v.src + (v.start ? "#t=" + v.start : ""); s.type = v.type || "video/mp4";
+                    // A video that can't be loaded is skipped; three in a row and it is the browser.
+                    s.addEventListener("error", function () {
+                        if (s.parentNode !== el || navigator.onLine === false) return;
+                        failed++;
+                        if (failed < 3 && list.length > 1) window.playNextVideo();
+                        else document.dispatchEvent(new CustomEvent("videofail"));
+                    });
                     el.appendChild(s);
                     window.currentVideo = v;
                     try { localStorage.setItem("ys-video", i); } catch (e) {}
                 }
-                var last = -1;
-                try { last = parseInt(localStorage.getItem("ys-video") || "-1", 10); } catch (e) {}
-                load(pickRandom(isNaN(last) ? -1 : last));
-                // A single video just loops; otherwise move on to a random next one.
-                el.loop = list.length < 2;
-                window.playNextVideo = function () {
-                    load(pickRandom(current));
+                function begin() {
+                    var last = -1;
+                    try { last = parseInt(localStorage.getItem("ys-video") || "-1", 10); } catch (e) {}
+                    load(pickRandom(isNaN(last) ? -1 : last));
+                    // A single video just loops; otherwise move on to a random next one.
+                    el.loop = list.length < 2;
+                }
+                function start() {
                     el.load();
                     var p = el.play();
                     if (p && p.catch) p.catch(function () {});
                     document.dispatchEvent(new CustomEvent("videochange", { detail: window.currentVideo }));
-                };
+                }
+                window.playNextVideo = function () { load(pickRandom(current)); start(); };
                 el.addEventListener("ended", function () { if (!el.loop) window.playNextVideo(); });
-                // Videos listed in videos/crop.json have black borders baked in.
-                // Size the video so only the picture inside them covers the screen.
-                function fit() {
-                    var c = window.currentVideo && window.currentVideo.crop;
-                    var W = el.videoWidth, H = el.videoHeight;
-                    if (!c || !W || !H) { el.style.cssText = ""; return; }
-                    var l = c.left || 0, r = c.right || 0, t = c.top || 0, b = c.bottom || 0;
-                    var cw = W - l - r, ch = H - t - b;
-                    var bw = el.parentNode.clientWidth, bh = el.parentNode.clientHeight;
-                    if (cw <= 0 || ch <= 0 || !bw || !bh) { el.style.cssText = ""; return; }
+                el.addEventListener("playing", function () { failed = 0; });
+
+                // Some videos open with cover art or close with black: "start" and "end"
+                // leave that out. "crops" lists the black borders baked into the picture
+                // and from when on each applies. All of it is found by scripts/scan.mjs.
+                function cropAt(v, t) {
+                    var c = v.crops, i = 0;
+                    if (!c) return {};
+                    while (i + 1 < c.length && c[i + 1].at <= t) i++;
+                    return c[i];
+                }
+                // Size the video so only the picture inside the borders covers the screen.
+                function fit(t) {
+                    var v = window.currentVideo, W = el.videoWidth, H = el.videoHeight;
+                    if (!v || !W || !H) return;
+                    // Around a change use the bigger border of both, so none shows for a moment.
+                    var a = cropAt(v, t), n = cropAt(v, t + 0.06);
+                    var l = Math.max(a.left || 0, n.left || 0), r = Math.max(a.right || 0, n.right || 0);
+                    var u = Math.max(a.top || 0, n.top || 0), b = Math.max(a.bottom || 0, n.bottom || 0);
+                    var cw = W - l - r, ch = H - u - b, bw = el.parentNode.clientWidth, bh = el.parentNode.clientHeight;
+                    var key = [l, r, u, b, W, H, bw, bh].join();
+                    if (key === shown) return;
+                    shown = key;
+                    if (!(l || r || u || b) || cw <= 0 || ch <= 0 || !bw || !bh) { el.style.cssText = ""; return; }
                     var s = Math.max(bw / cw, bh / ch);
                     el.style.cssText = "object-fit:fill;right:auto;bottom:auto;" +
                         "width:" + W * s + "px;height:" + H * s + "px;" +
-                        "left:" + ((bw - cw * s) / 2 - l * s) + "px;top:" + ((bh - ch * s) / 2 - t * s) + "px;";
+                        "left:" + ((bw - cw * s) / 2 - l * s) + "px;top:" + ((bh - ch * s) / 2 - u * s) + "px;";
                 }
-                el.addEventListener("loadedmetadata", fit);
-                el.addEventListener("emptied", function () { el.style.cssText = ""; });
-                window.addEventListener("resize", fit);
+                function tick(t) {
+                    var v = window.currentVideo;
+                    if (!v) return;
+                    if (v.end && t >= v.end - 0.06 && el.currentTime >= v.end - 0.5 && !done) {
+                        if (el.loop) { el.currentTime = v.start || 0; return; }
+                        done = true;
+                        window.playNextVideo();
+                        return;
+                    }
+                    if (!done) fit(t);
+                }
+                function now() { tick(el.currentTime); }
+                el.addEventListener("loadedmetadata", function () {
+                    var s = window.currentVideo && window.currentVideo.start;
+                    if (s && el.currentTime < s - 0.25) { try { el.currentTime = s; } catch (e) {} }
+                    fit(Math.max(s || 0, el.currentTime));
+                });
+                el.addEventListener("emptied", function () { shown = ""; el.style.cssText = ""; });
+                el.addEventListener("timeupdate", now); // also runs in a background tab
+                window.addEventListener("resize", now);
+                // Follow every frame, so nothing past the end or outside a crop flashes up.
+                (function follow() {
+                    if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(function (n, frame) { tick(frame.mediaTime); follow(); });
+                    else requestAnimationFrame(function () { now(); follow(); });
+                })();
+
+                if (list.length) begin();
+                else {
+                    // This host has no build step: read the list the scripts keep in the folder.
+                    fetch("videos/videos.json").then(function (r) { return r.json(); }).then(function (found) {
+                        list = Object.keys(found).map(function (f) {
+                            var v = found[f];
+                            return { title: f.replace(/\.[^.]+$/, "").trim(), src: "videos/" + encodeURIComponent(f), type: /\.webm$/i.test(f) ? "video/webm" : "video/mp4", start: v.start, end: v.end, crops: v.crops };
+                        });
+                        if (list.length) { begin(); start(); }
+                    }).catch(function () {});
+                }
             })();
         </script>
         <div id="shade"></div>
@@ -95,7 +153,7 @@
         <h1 class="brand-header">
             <a href="/">yarnserene.com</a>
         </h1>
-        <p class="tagline"><span id="brand">$ yarnserene.com</span><span class="typed-cursor" aria-hidden="true">|</span></p>
+        <p class="tagline"><span id="brand">$ yarnserene</span><span class="typed-cursor" aria-hidden="true">|</span></p>
     </main>
 
     <footer class="bottom">
@@ -163,6 +221,13 @@
         </div>
     </footer>
 
+    <!-- Only shown when the browser can't play the videos (assets/javascript/portfolio.js) -->
+    <div class="toast notice" id="notice" role="alert">
+        <span id="notice-text"></span>
+        <button type="button" id="notice-close" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

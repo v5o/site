@@ -1,0 +1,38 @@
+# YouTube links of the videos in this folder.
+#
+# To add a video, put its link on a new line. It is downloaded, named and
+# checked by itself, and the name appears behind the link. To choose the name
+# yourself, write it behind the link, or change it there later.
+
+https://www.youtube.com/watch?v=G6qk2gZUgv4  2HOLLIS ft. LECHY - TALISMANS
+https://www.youtube.com/watch?v=UvA8J-h18G8  6SNOT - DAHMER
+https://www.youtube.com/watch?v=U2I-Kd-9hG4  Angel - Pink Under Armour w⁄ julia + Roy*
+https://www.youtube.com/watch?v=xlqCMvyS8Es  bladee - Dumpster Baby
+https://www.youtube.com/watch?v=QtheUvJXe68  bladee + Adamn Killa - Psycho
+https://www.youtube.com/watch?v=P_HK061gnl8  BUCKSHOT - BACKSEAT
+https://www.youtube.com/watch?v=Tqnnz_xZqBM  CHIEF KEEF - ITS CRACKING
+https://www.youtube.com/watch?v=Jg9mJEE5PeQ  CHIEF KEEF - JOHN MADDEN
+https://www.youtube.com/watch?v=EZ_7cO2f43g  diegointhedark - 500pts
+https://www.youtube.com/watch?v=c_P3YhZFiyg  diegointhedark - nosebleed
+https://www.youtube.com/watch?v=hKU2kcUfC7Q  diegointhedark - NoTim33
+https://www.youtube.com/watch?v=YZP2XeSKG7c  diegointhedark - theme song
+https://www.youtube.com/watch?v=OGqPKkrLksY  diegointhedark - tragic
+https://www.youtube.com/watch?v=oj_vlUbu6_I  GHOST MOUNTAIN - OUTLAST
+https://www.youtube.com/watch?v=m6OmEkFbW0c  HACKLE & BUCKSHOT - DOPESICK
+https://www.youtube.com/watch?v=OxS9P54otVI  Harlow Road - Invasive Species
+https://www.youtube.com/watch?v=tFODpTEU3XU  Harlow Road - Morning Light
+https://www.youtube.com/watch?v=mRJM6c2V15g  hurtsucca - cryodermis
+https://www.youtube.com/watch?v=Ys61pLGqo7k  hurtsucca - said, luvv me
+https://www.youtube.com/watch?v=uu7QM6doh88  hvrts - ayo w／ myspacemark
+https://www.youtube.com/watch?v=g8kLV_bDQa4  myspacemark - Barcelona
+https://www.youtube.com/watch?v=Q5s7CT3ymYU  myspacemark - Gold
+https://www.youtube.com/watch?v=rIwxhaTlJZI  myspacemark - Vienna w／ mikeycyrus
+https://www.youtube.com/watch?v=GRVgfbz7gNw  nosgov - if it wasnt for consequences
+https://www.youtube.com/watch?v=8nHCg5Hx-XI  nosgov - laydowninyourbed
+https://www.youtube.com/watch?v=xHDtqRIgpAM  nosgov - six ties
+https://www.youtube.com/watch?v=4rJl6chgiw8  saturn - Brutal Truth (212)
+https://www.youtube.com/watch?v=bRixkb5lIg0  SEMATARY - KAMAKRAZEE
+https://www.youtube.com/watch?v=doo0reV4Jpg  SEMATARY - TRUEY JEANS
+https://www.youtube.com/watch?v=8F_8cqDIerA  SEMATARY - WILLOWS
+https://www.youtube.com/watch?v=7E_n9lQJRbg  SEMATARY & GHOST MOUNTAIN - PAIN
+https://www.youtube.com/watch?v=umScAxputPg  SEMATARY FT. HACKLE - REDWOODS
