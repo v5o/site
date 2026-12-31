@@ -1,0 +1,13 @@
+{
+  // Cloudflare only; Netlify ignores this file and uses netlify.toml.
+  // Cloudflare deploys this Worker on every push to main (Workers Builds).
+  "name": "site",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "preview_urls": true,
+  // Runs before every deploy: builds the site into dist/. See scripts/build-cloudflare.mjs.
+  "build": { "command": "node scripts/build-cloudflare.mjs" },
+  // Only dist/ is published, so scripts and config files stay private.
+  "assets": { "directory": "./dist" },
+  "observability": { "enabled": true }
+}
