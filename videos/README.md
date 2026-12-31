@@ -8,7 +8,7 @@ shows as `♪ diegointhedark - 500pts`.
 
 **With a YouTube link**, any of these:
 
-- Open `youtube.txt` on GitHub, put the link on a new line and commit.
+- Open `youtube.txt` on GitHub (a phone is fine), put the link on a new line and commit.
 - On GitHub: Actions → videos → Run workflow, and paste the link there.
 - On a computer: `npm install` once, then `node scripts/videos.mjs LINK`, and
   commit what changed.
@@ -48,19 +48,20 @@ video's own pixels, times in seconds:
 `start: 0` plays the beginning after all, and `false` shows the whole video
 exactly as it is.
 
-## When a download fails
+## Who does the downloading
 
-The reason is written behind the link in `youtube.txt`; remove it to try again.
-Links that YouTube only refuses for the moment are tried again every day.
+GitHub tries it first (`.github/workflows/videos.yml`), but YouTube usually
+refuses GitHub's computers. So let your own Linux computer do it. Once:
 
-YouTube sometimes refuses GitHub's computers altogether. Then run
-`node scripts/videos.mjs` on your own computer and commit what changed.
-Videos that need a signed-in account can be downloaded with the cookies of an
-account in `YT_COOKIES` (in the Netscape format, as a secret on GitHub). Use a
-spare account for that, because YouTube may block it.
+    bash scripts/auto.sh install
 
-## Where this runs
+From then on it looks for new links every 10 minutes while it is on, and
+publishes the videos by itself. `bash scripts/auto.sh remove` undoes that. By
+hand works too, on any computer: `node scripts/videos.mjs`, then commit.
 
-`.github/workflows/videos.yml` runs `scripts/videos.mjs` on GitHub. It doesn't
-matter who hosts the site: the build reads `videos.json`, and checks videos that
-aren't in there yet by itself.
+If a link still waits after a day, GitHub sends an email that the run failed. If
+a video can't be downloaded at all, the reason is written behind its link in
+`youtube.txt`; remove the reason to try again.
+
+It doesn't matter who hosts the site. The build only reads `videos.json`, and
+checks videos that aren't in there yet by itself.

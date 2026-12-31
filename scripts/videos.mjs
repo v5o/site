@@ -11,6 +11,7 @@
 // 3. Writes the results to videos/videos.json.
 //
 // On GitHub, .github/workflows/videos.yml runs this whenever /videos changes.
+// auto.sh does the same on your own computer, for when YouTube refuses GitHub's.
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -133,6 +134,12 @@ async function download(bin, ffmpeg, id, name, others) {
 
 const args = process.argv.slice(2).filter((a) => a.trim());
 const rows = readList(), library = readJson(LIBRARY);
+if (args[0] === "--waiting") { // are there links to download? For auto.sh
+  const have = new Set(Object.values(library).map((v) => idOf(v.youtube || "")));
+  const waiting = rows.filter((r) => r.id && !r.note && !have.has(r.id)).length;
+  if (waiting) console.log(`${waiting} new link(s)`);
+  process.exit(waiting ? 0 : 1);
+}
 if (args.length) {
   const id = idOf(args[0]); if (!id) { console.error(`Not a YouTube video link: ${args[0]}`); process.exit(1); }
   const row = rows.find((r) => r.id === id) ?? (rows.push({ id, name: "", note: "" }), rows.at(-1));
